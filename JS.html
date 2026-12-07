@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MW泥土商店 · 山头服务器</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #f5f5f2;
+    --card: #ffffff;
+    --ink: #2b2b2b;
+    --green: #2f6f4f;
+    --green-soft: #f2f8f4;
+    --green-pale: #f4f7f4;
+    --line: #e4e4df;
+    --muted: #8a8a85;
+    --orange: #c2703d;
+  }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    padding-bottom: 60px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* ===== 顶部 ===== */
+  header { padding: 56px 0 30px; text-align: center; }
+  .tag {
+    display: inline-block; font-size: 15px; letter-spacing: 5px; color: #6a6a6a;
+    border: 1.5px solid #c9c9c4; border-radius: 999px; padding: 7px 22px; margin-bottom: 22px;
+  }
+  header h1 { font-size: clamp(30px, 6vw, 50px); font-weight: 800; letter-spacing: 2px; }
+  header h1 .accent { color: var(--green); }
+  header .sub { margin-top: 12px; font-size: clamp(14px, 2.6vw, 19px); color: var(--muted); letter-spacing: 2px; }
+
+  /* ===== 视图切换 ===== */
+  .view { display: none; animation: fade .25s ease; }
+  .view.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ===== 首页功能按钮 ===== */
+  .menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; margin-top: 12px; }
+  .menu-item {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 22px;
+    padding: 40px 30px 36px; cursor: pointer; text-align: left; position: relative;
+    box-shadow: 0 4px 18px rgba(0,0,0,.04); transition: transform .18s, border-color .18s, box-shadow .18s;
+    font-family: inherit; color: inherit; display: block; width: 100%;
+  }
+  .menu-item:hover { transform: translateY(-4px); border-color: var(--green); box-shadow: 0 10px 26px rgba(47,111,79,.12); }
+  .menu-item:active { transform: translateY(-1px); }
+  .menu-item .num {
+    position: absolute; top: 24px; right: 28px; font-size: 46px; font-weight: 800; color: #eeeae3;
+  }
+  .menu-item .ico {
+    width: 56px; height: 56px; border-radius: 15px; margin-bottom: 20px;
+    background: var(--green-soft); border: 1.5px solid #d8e8de;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 800; color: var(--green); line-height: 1;
+  }
+  .menu-item h2 { font-size: clamp(22px, 3.4vw, 30px); font-weight: 700; letter-spacing: 1px; }
+  .menu-item p { margin-top: 12px; font-size: 15px; color: var(--muted); }
+  .menu-item .go { margin-top: 22px; font-size: 15px; color: var(--green); font-weight: 600; }
+
+  /* ===== 详情页标题 + 返回 ===== */
+  .view-head { display: flex; align-items: center; gap: 16px; margin: 20px 0 30px; }
+  .back {
+    border: 1.5px solid var(--line); background: var(--card); color: var(--green);
+    border-radius: 12px; padding: 10px 18px; font-size: 15px; font-weight: 600;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .back:hover { border-color: var(--green); }
+  .view-head h2 { font-size: clamp(24px, 4vw, 34px); font-weight: 800; letter-spacing: 1px; }
+
+  /* ===== 价格表 ===== */
+  .rate-note { text-align: right; font-size: 15px; color: var(--muted); margin-bottom: 18px; line-height: 1.7; }
+  .rate-note b { color: var(--green); font-size: 18px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 18px;
+    padding: 32px 14px 16px; text-align: center; position: relative;
+    box-shadow: 0 4px 18px rgba(0,0,0,.04);
+  }
+  .card.best { border: 2.5px solid var(--green); background: var(--green-soft); }
+  .badge {
+    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+    background: var(--green); color: #fff; font-size: 14px; letter-spacing: 2px;
+    padding: 5px 18px; border-radius: 999px; white-space: nowrap;
+  }
+  .rmb { font-size: 44px; font-weight: 800; }
+  .rmb .cur { font-size: 22px; color: var(--muted); margin-right: 2px; }
+  .divider { width: 44px; height: 3px; background: #d8d8d2; margin: 16px 0; border-radius: 2px; }
+  .card.best .divider { background: var(--green); }
+  .points { font-size: 30px; font-weight: 800; color: var(--green); }
+  .points .unit { font-size: 17px; font-weight: 500; color: #4d8a6a; margin-left: 3px; }
+  .bonus { margin-top: 10px; font-size: 15px; color: var(--muted); }
+  .bonus em { font-style: normal; color: var(--orange); font-weight: 600; }
+  .rate-box { width: 100%; margin-top: 26px; padding: 22px 6px 24px; background: var(--green-pale); border-top: 1.5px solid var(--line); border-radius: 14px; }
+  .rate-box .label { font-size: 13px; color: var(--muted); }
+  .rate-box .value { margin-top: 8px; font-size: 26px; font-weight: 800; color: #3a3a3a; }
+  .rate-box .value .u { font-size: 15px; font-weight: 500; color: var(--muted); }
+  .card.best .rate-box { background: var(--green); border-top-color: var(--green); }
+  .card.best .rate-box .label { color: #cfe3d6; }
+  .card.best .rate-box .value, .card.best .rate-box .value .u { color: #fff; }
+  .foot-note { margin-top: 30px; text-align: center; font-size: 14px; color: var(--muted); }
+
+  /* ===== 信息块（联系/关于） ===== */
+  .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .info-card {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 18px;
+    padding: 28px 30px; box-shadow: 0 4px 18px rgba(0,0,0,.04);
+  }
+  .info-card.full { grid-column: 1 / -1; }
+  .info-card .k { font-size: 14px; color: var(--muted); letter-spacing: 1px; margin-bottom: 14px; }
+  .info-card .v { font-size: clamp(24px, 3.6vw, 32px); font-weight: 800; color: var(--green); word-break: break-all; }
+  .info-card .role { font-size: 20px; font-weight: 700; margin-bottom: 16px; color: var(--ink); }
+  .kv-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--line); }
+  .kv-row:last-child { border-bottom: none; }
+  .kv-row .label { font-size: 15px; color: var(--muted); }
+  .kv-row .val { font-size: 20px; font-weight: 700; }
+  .copy-btn {
+    margin-left: 10px; border: 1.5px solid var(--green); color: var(--green); background: transparent;
+    border-radius: 8px; padding: 4px 12px; font-size: 13px; cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .copy-btn:hover { background: var(--green-soft); }
+  .copy-btn.done { background: var(--green); color: #fff; }
+  .hint { font-size: 14px; color: var(--muted); margin-top: 22px; line-height: 1.8; }
+
+  /* ===== 模组列表 ===== */
+  .mod-count { font-size: 15px; color: var(--muted); margin-bottom: 16px; }
+  .mods { background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 4px 18px rgba(0,0,0,.04); }
+  .mod-row { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+  .mod-row:last-child { border-bottom: none; }
+  .mod-row .idx { width: 30px; flex: none; color: #bdbdb6; font-size: 14px; font-weight: 700; }
+  .mod-row .name { flex: 1; font-size: clamp(14px, 2.4vw, 18px); font-weight: 600; }
+  .mod-row .code { font-size: clamp(14px, 2.2vw, 17px); font-weight: 800; color: var(--orange); font-family: Consolas, Monaco, monospace; white-space: nowrap; }
+  .mod-row .rec { font-size: 12px; color: #fff; background: var(--green); border-radius: 6px; padding: 2px 8px; margin-left: 8px; }
+  .mod-head { background: var(--green); color: #fff; font-size: 16px; font-weight: 700; letter-spacing: 2px; padding: 16px 20px; }
+
+  footer { text-align: center; margin-top: 50px; padding-top: 24px; border-top: 1.5px solid var(--line); font-size: 14px; color: var(--muted); letter-spacing: 1px; }
+
+  /* ===== 手机适配 ===== */
+  @media (max-width: 680px) {
+    .wrap { padding: 0 16px; }
+    header { padding: 36px 0 22px; }
+    .menu { grid-template-columns: 1fr; gap: 14px; }
+    .menu-item { padding: 26px 24px 22px; }
+    .menu-item .ico { font-size: 32px; margin-bottom: 12px; }
+    .menu-item .num { font-size: 36px; top: 18px; right: 20px; }
+    .cards { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .card { padding: 26px 8px 12px; }
+    .rmb { font-size: 36px; }
+    .points { font-size: 25px; }
+    .rate-box { padding: 16px 4px 18px; margin-top: 18px; }
+    .rate-box .value { font-size: 21px; }
+    .info-grid { grid-template-columns: 1fr; }
+    .info-card.full { grid-column: auto; }
+    .info-card { padding: 22px 22px; }
+    .mod-row { padding: 12px 12px; gap: 8px; }
+    .mod-row .idx { width: 22px; font-size: 12px; }
+    .kv-row .val { font-size: 18px; }
+    .rate-note { text-align: center; }
+  }
+  @media (max-width: 380px) {
+    .cards { grid-template-columns: 1fr 1fr; }
+    .mod-row .name { font-size: 13px; }
+    .mod-row .code { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="tag">MW 泥土商店</span>
+    <h1>山头<span class="accent">服务器</span>介绍</h1>
+    <div class="sub">我的世界 · 移动版 · 泥土商店</div>
+  </header>
+
+  <!-- ========== 首页 ========== -->
+  <section id="home" class="view active">
+    <div class="menu">
+      <button class="menu-item" onclick="show('recharge')">
+        <span class="num">01</span>
+        <div class="ico">¥</div>
+        <h2>点券充值</h2>
+        <p>查看各档位价格与赠送详情</p>
+        <div class="go">查看价格表 →</div>
+      </button>
+      <button class="menu-item" onclick="show('contact')">
+        <span class="num">02</span>
+        <div class="ico">✉</div>
+        <h2>联系我们</h2>
+        <p>QQ交流群 · 服主 / 副服主联系方式</p>
+        <div class="go">查看联系方式 →</div>
+      </button>
+      <button class="menu-item" onclick="show('about')">
+        <span class="num">03</span>
+        <div class="ico">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 20h19"/>
+            <path d="M4 20 10.5 7l4 7.5L17 9l4.5 11"/>
+            <path d="m7.8 12.4 2.7-2.2 2.7 2.2"/>
+            <path d="m14.5 15 2.5-2 2.5 2"/>
+          </svg>
+        </div>
+        <h2>关于山头</h2>
+        <p>邀请码 · 在线与加入人数上限</p>
+        <div class="go">查看山头信息 →</div>
+      </button>
+      <button class="menu-item" onclick="show('mods')">
+        <span class="num">04</span>
+        <div class="ico">⌗</div>
+        <h2>山头模组</h2>
+        <p>已装载模组清单与模组码</p>
+        <div class="go">查看模组列表 →</div>
+      </button>
+    </div>
+  </section>
+
+  <!-- ========== 点券充值 ========== -->
+  <section id="recharge" class="view">
+    <div class="view-head">
+      <button class="back" onclick="show('home')">← 返回</button>
+      <h2>点券充值价格表</h2>
+    </div>
+    <div class="rate-note">基础汇率 <b>1 RMB = 10 点券</b><br>充值即时到账 · 支持所有档位</div>
+    <div class="cards">
+      <div class="card">
+        <div class="rmb"><span class="cur">¥</span>1</div>
+        <div class="divider"></div>
+        <div class="points">10<span class="unit">点券</span></div>
+        <div class="bonus">赠送 <em>0</em> 点券</div>
+        <div class="rate-box"><div class="label">每 1 RMB 实得（含赠送）</div><div class="value">10.0<span class="u"> 点券</span></div></div>
+      </div>
+      <div class="card">
+        <div class="rmb"><span class="cur">¥</span>5</div>
+        <div class="divider"></div>
+        <div class="points">55<span class="unit">点券</span></div>
+        <div class="bonus">赠送 <em>5</em> 点券</div>
+        <div class="rate-box"><div class="label">每 1 RMB 实得（含赠送）</div><div class="value">11.0<span class="u"> 点券</span></div></div>
+      </div>
+      <div class="card">
+        <div class="rmb"><span class="cur">¥</span>10</div>
+        <div class="divider"></div>
+        <div class="points">110<span class="unit">点券</span></div>
+        <div class="bonus">赠送 <em>10</em> 点券</div>
+        <div class="rate-box"><div class="label">每 1 RMB 实得（含赠送）</div><div class="value">11.0<span class="u"> 点券</span></div></div>
+      </div>
+      <div class="card">
+        <div class="rmb"><span class="cur">¥</span>20</div>
+        <div class="divider"></div>
+        <div class="points">230<span class="unit">点券</span></div>
+        <div class="bonus">赠送 <em>30</em> 点券</div>
+        <div class="rate-box"><div class="label">每 1 RMB 实得（含赠送）</div><div class="value">11.5<span class="u"> 点券</span></div></div>
+      </div>
+      <div class="card best">
+        <div class="badge">性价比之选</div>
+        <div class="rmb"><span class="cur">¥</span>50</div>
+        <div class="divider"></div>
+        <div class="points">600<span class="unit">点券</span></div>
+        <div class="bonus">赠送 <em>100</em> 点券</div>
+        <div class="rate-box"><div class="label">每 1 RMB 实得（含赠送）</div><div class="value">12.0<span class="u"> 点券</span></div></div>
+      </div>
+      <div class="card">
+        <div class="rmb"><span class="cur">¥</span>100</div>
+        <div class="divider"></div>
+        <div class="points">1180<span class="unit">点券</span></div>
+        <div class="bonus">赠送 <em>180</em> 点券</div>
+        <div class="rate-box"><div class="label">每 1 RMB 实得（含赠送）</div><div class="value">11.8<span class="u"> 点券</span></div></div>
+      </div>
+    </div>
+    <div class="foot-note">MW 泥土商店 · 点券充值　|　如有疑问请联系商店管理员</div>
+  </section>
+
+  <!-- ========== 联系我们 ========== -->
+  <section id="contact" class="view">
+    <div class="view-head">
+      <button class="back" onclick="show('home')">← 返回</button>
+      <h2>联系我们</h2>
+    </div>
+    <div class="info-grid">
+      <div class="info-card full">
+        <div class="k">QQ 交流群</div>
+        <div class="kv-row">
+          <div class="val">1103300897</div>
+          <button class="copy-btn" onclick="copy(this,'1103300897')">复制</button>
+        </div>
+      </div>
+      <div class="info-card full">
+        <div class="k">交流频道</div>
+        <div class="kv-row">
+          <div class="val">X1103300897</div>
+          <button class="copy-btn" onclick="copy(this,'X1103300897')">复制</button>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="role">服主</div>
+        <div class="kv-row">
+          <div><div class="k">微信</div><div class="val">SH141655</div></div>
+          <button class="copy-btn" onclick="copy(this,'SH141655')">复制</button>
+        </div>
+        <div class="kv-row">
+          <div><div class="k">QQ</div><div class="val">780748898</div></div>
+          <button class="copy-btn" onclick="copy(this,'780748898')">复制</button>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="role">副服主</div>
+        <div class="kv-row">
+          <div><div class="k">微信</div><div class="val">vx_y07080910</div></div>
+          <button class="copy-btn" onclick="copy(this,'vx_y07080910')">复制</button>
+        </div>
+        <div class="kv-row">
+          <div><div class="k">QQ</div><div class="val">3567836204</div></div>
+          <button class="copy-btn" onclick="copy(this,'3567836204')">复制</button>
+        </div>
+      </div>
+    </div>
+    <div class="hint">💡 点击「复制」按钮可一键复制号码；加群或添加好友时请注明来意。</div>
+  </section>
+
+  <!-- ========== 关于山头 ========== -->
+  <section id="about" class="view">
+    <div class="view-head">
+      <button class="back" onclick="show('home')">← 返回</button>
+      <h2>关于山头</h2>
+    </div>
+    <div class="info-grid">
+      <div class="info-card full">
+        <div class="k">山头邀请码</div>
+        <div class="kv-row">
+          <div class="v">35819B2FCBD</div>
+          <button class="copy-btn" onclick="copy(this,'35819B2FCBD')">复制</button>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="k">最高在线人数</div>
+        <div class="v">12 人</div>
+      </div>
+      <div class="info-card">
+        <div class="k">最高加入人数</div>
+        <div class="v">60 人</div>
+      </div>
+    </div>
+    <div class="hint">💡 复制邀请码后，进入山头时粘贴即可加入。山头人数有限，先到先得。</div>
+  </section>
+
+  <!-- ========== 山头模组 ========== -->
+  <section id="mods" class="view">
+    <div class="view-head">
+      <button class="back" onclick="show('home')">← 返回</button>
+      <h2>山头模组</h2>
+    </div>
+    <div class="mod-count">MW_泥土商店已装载模组 · 共 23 个</div>
+    <div class="mods">
+      <div class="mod-head">MW_泥土商店已装载模组</div>
+      <div id="modList"></div>
+    </div>
+  </section>
+
+  <footer>MW 泥土商店 · 山头服务器　|　我的世界：移动版</footer>
+</div>
+
+<script>
+  // 视图切换
+  function show(id) {
+    document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+    var el = document.getElementById(id);
+    el.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // 复制到剪贴板（带降级方案）
+  function copy(btn, text) {
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = '已复制';
+      btn.classList.add('done');
+      setTimeout(function(){ btn.textContent = old; btn.classList.remove('done'); }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+    } else {
+      fallback();
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch(e) { btn.textContent = '请手动复制'; }
+      document.body.removeChild(ta);
+    }
+  }
+
+  // 模组数据：[名称, 模组码, 是否推荐]
+  var mods = [
+    ['LTR-智能高铁站工艺设施', '1023395', false],
+    ['LTR3.0-高速动车组-灵动号（粤）', '1144773', false],
+    ['LTR3.0-模拟高铁-黎明号', '1224602', false],
+    ['LTR3.0R轨道交通前置主包', '6026058', false],
+    ['城市交通A：文字面板', '8900669', false],
+    ['更好的经济系统', '7509', true],
+    ['现代电梯-双通门电梯', '5137099', false],
+    ['现代电梯', '5663402', false],
+    ['KID-动作优化-NEXT', '7066368', false],
+    ['联机社工服装包OLCT', '8900510', false],
+    ['更好的HUD', '7299184', false],
+    ['更好的物品信息框', '7507', true],
+    ['物品栏优化·快捷栏优化', '7115991', false],
+    ['更好的经济系统：成长与羁绊', '7008082', false],
+    ['更好的经济系统：旅途与家园', '6605380', false],
+    ['高级附魔台[更多附魔][联动]', '5003323', false],
+    ['联机社工建筑包OLBD', '7408566', false],
+    ['联机社工核心包OLCE', '7366119', false],
+    ['联机社工基础包OLSW', '7733188', false],
+    ['7stars生存通用整合包', '1001763', false],
+    ['无尽贪婪-完整还原', '5751244', false],
+    ['萝卜军械：超级远程武器', '502', true],
+    ['[MH]我的NPC-生物控制器', '4015122', false]
+  ];
+
+  // 渲染模组列表
+  (function renderMods(){
+    var html = '';
+    for (var i = 0; i < mods.length; i++) {
+      html += '<div class="mod-row">'
+            + '<span class="idx">' + (i+1) + '</span>'
+            + '<span class="name">' + mods[i][0] + (mods[i][2] ? '<span class="rec">推荐</span>' : '') + '</span>'
+            + '<span class="code">模组码：' + mods[i][1] + '</span>'
+            + '</div>';
+    }
+    document.getElementById('modList').innerHTML = html;
+  })();
+</script>
+</body>
+</html>
